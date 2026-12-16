@@ -5,11 +5,14 @@ using System.Text;
 
 namespace ZCacheProj
 {
+    /// <summary>
+    /// 密码学哈希摘要、对称加密（DES / Rijndael AES-128）与 HTTP/URL 安全编码工具类。
+    /// </summary>
     public class CryptoHelper
     {
         private const string DefaultKey = "!@#ASD12";
         /// <summary>
-        /// 
+        /// 获取内置 8 字节默认密钥（仅限本地调试与兼容测试使用，生产环境请传入独立高熵密钥）。
         /// </summary>
         public static string Key
         {
@@ -19,10 +22,10 @@ namespace ZCacheProj
             }
         }
         /// <summary>
-        /// 
+        /// 将 URL 查询参数值中的半角保留符号（+、=、&amp;、?）替换为全角符号，防止参数解析截断。
         /// </summary>
-        /// <param name="UrlParam"></param>
-        /// <returns></returns>
+        /// <param name="UrlParam">原始 URL 参数值字符串。</param>
+        /// <returns>替换全角符号后的参数字符串。</returns>
         public static string UrlParamUrlEncodeRun(string UrlParam)
         {
             UrlParam = UrlParam.Replace("+", "＋");
@@ -32,10 +35,10 @@ namespace ZCacheProj
             return UrlParam;
         }
         /// <summary>
-        /// 
+        /// 将经过 <see cref="UrlParamUrlEncodeRun"/> 转义的全角符号（＋、＝、＆、？）还原为标准半角符号。
         /// </summary>
-        /// <param name="UrlParam"></param>
-        /// <returns></returns>
+        /// <param name="UrlParam">包含全角转义符的参数字符串。</param>
+        /// <returns>还原后的原始参数字符串。</returns>
         public static string UrlParamUrlDecodeRun(string UrlParam)
         {
             UrlParam = UrlParam.Replace("＋", "+");
@@ -46,41 +49,42 @@ namespace ZCacheProj
         }
 
         /// <summary>
-        /// 
+        /// 按指定字符集名称对字符串进行编码并计算 32 位小写十六进制 MD5 摘要。
         /// </summary>
-        /// <param name="source"></param>
-        /// <param name="encoding"></param>
-        /// <returns></returns>
+        /// <param name="source">待计算摘要的源字符串。</param>
+        /// <param name="encoding">字符编码名称（例如 "utf-8"、"gb2312"）。</param>
+        /// <returns>32 位小写十六进制 MD5 摘要字符串。</returns>
         public static string MD5_Encrypt(string source, string encoding)
         {
             return MD5_Encrypt(source, string.Empty, Encoding.GetEncoding(encoding));
         }
         /// <summary>
-        /// 
+        /// 使用当前操作系统默认 ANSI 代码页（<see cref="Encoding.Default"/>）计算字符串的 32 位小写 MD5 摘要。
+        /// 跨平台场景建议优先使用固定 UTF-8 编码的 <see cref="ToMd5Hash(string)"/>。
         /// </summary>
-        /// <param name="source"></param>
-        /// <returns></returns>
+        /// <param name="source">待计算摘要的源字符串。</param>
+        /// <returns>32 位小写十六进制 MD5 摘要字符串。</returns>
         public static string MD5_Encrypt(string source)
         {
             return MD5_Encrypt(source, string.Empty, Encoding.Default);
         }
         /// <summary>
-        /// 
+        /// 按指定的 <see cref="Encoding"/> 实例计算字符串的 32 位小写十六进制 MD5 摘要。
         /// </summary>
-        /// <param name="source"></param>
-        /// <param name="encoding"></param>
-        /// <returns></returns>
+        /// <param name="source">待计算摘要的源字符串。</param>
+        /// <param name="encoding">字符编码实例。</param>
+        /// <returns>32 位小写十六进制 MD5 摘要字符串。</returns>
         public static string MD5_Encrypt(string source, Encoding encoding)
         {
             return MD5_Encrypt(source, string.Empty, encoding);
         }
         /// <summary>
-        /// 
+        /// 在源字符串末尾追加自定义盐值（<paramref name="addKey"/>）后，按指定编码计算 32 位小写十六进制 MD5 摘要。
         /// </summary>
-        /// <param name="source"></param>
-        /// <param name="addKey"></param>
-        /// <param name="encoding"></param>
-        /// <returns></returns>
+        /// <param name="source">待计算摘要的源字符串。</param>
+        /// <param name="addKey">附加在末尾的盐值字符串（为空时不附加）。</param>
+        /// <param name="encoding">字符编码实例。</param>
+        /// <returns>32 位小写十六进制 MD5 摘要字符串。</returns>
         public static string MD5_Encrypt(string source, string addKey, Encoding encoding)
         {
             if (addKey.Length > 0)
@@ -92,10 +96,10 @@ namespace ZCacheProj
         }
 
         /// <summary>
-        /// 
+        /// 计算字节数组的 32 位小写十六进制 MD5 摘要。
         /// </summary>
-        /// <param name="bytes"></param>
-        /// <returns></returns>
+        /// <param name="bytes">输入原始字节数组。</param>
+        /// <returns>32 位小写十六进制 MD5 摘要字符串。</returns>
         public static string MD5_Encrypt(byte[] bytes)
         {
             MD5 mD = new MD5CryptoServiceProvider();
@@ -114,10 +118,10 @@ namespace ZCacheProj
         }
 
         /// <summary>
-        /// 获取文件的MD5 Hash值
+        /// 按文本方式读取指定文件内容并计算其 UTF-8 编码的 32 位小写 MD5 哈希值（适用于文本类配置文件校验）。
         /// </summary>
-        /// <param name="fileName"></param>
-        /// <returns></returns>
+        /// <param name="fileName">目标文本文件的路径。</param>
+        /// <returns>文件存在时返回 32 位小写 MD5 字符串，不存在时返回空字符串。</returns>
         public static string ToFileMd5Hash(string fileName)
         {
             String hashMD5 = String.Empty;
@@ -135,20 +139,20 @@ namespace ZCacheProj
         }
 
         /// <summary>
-        /// 
+        /// 按固定 UTF-8 编码计算字符串的 32 位小写十六进制 MD5 哈希值（推荐跨平台摘要计算首选）。
         /// </summary>
-        /// <param name="str"></param>
-        /// <returns></returns>
+        /// <param name="str">待计算哈希的字符串。</param>
+        /// <returns>32 位小写十六进制 MD5 字符串。</returns>
         public static string ToMd5Hash(string str)
         {
             return ToMd5Hash(Encoding.UTF8.GetBytes(str));
         }
 
         /// <summary>
-        /// 
+        /// 计算字节数组的 32 位小写十六进制 MD5 哈希值（基于 <see cref="StringBuilder"/> 格式化输出）。
         /// </summary>
-        /// <param name="bytes"></param>
-        /// <returns></returns>
+        /// <param name="bytes">输入原始字节数组。</param>
+        /// <returns>32 位小写十六进制 MD5 字符串。</returns>
         public static string ToMd5Hash(byte[] bytes)
         {
             String hashMD5;
@@ -168,10 +172,10 @@ namespace ZCacheProj
         }
 
         /// <summary>
-        /// 
+        /// 使用固定二进制分隔符与内置盐值对用户密码进行复合 MD5 摘要计算（仅用于兼容旧版账号体系）。
         /// </summary>
-        /// <param name="strpwd"></param>
-        /// <returns></returns>
+        /// <param name="strpwd">原始明文密码字符串。</param>
+        /// <returns>加盐后的 32 位小写十六进制 MD5 摘要。</returns>
         public static string RegUser_MD5_Pwd(string strpwd)
         {
             string s = "fdjf,jkgfkl";
@@ -207,11 +211,11 @@ namespace ZCacheProj
             return text;
         }
         /// <summary>
-        /// 
+        /// 使用指定 8 字节 ASCII 密钥对字符串执行 DES-CBC 对称加密，输出大写十六进制密文。
         /// </summary>
-        /// <param name="source"></param>
-        /// <param name="key"></param>
-        /// <returns></returns>
+        /// <param name="source">待加密明文字符串（为空或 null 时返回 null）。</param>
+        /// <param name="key">8 字节纯 ASCII 密钥（同时作为 Key 与 IV）。</param>
+        /// <returns>大写十六进制（Hex）格式的密文字符串。</returns>
         public static string DES_Encrypt(string source, string key)
         {
             if (string.IsNullOrEmpty(source))
@@ -237,31 +241,31 @@ namespace ZCacheProj
             return stringBuilder.ToString();
         }
         /// <summary>
-        /// 
+        /// 使用内置默认密钥 <see cref="Key"/> 对字符串执行 DES 对称加密，输出大写十六进制密文。
         /// </summary>
-        /// <param name="source"></param>
-        /// <returns></returns>
+        /// <param name="source">待加密明文字符串。</param>
+        /// <returns>大写十六进制（Hex）格式的密文字符串。</returns>
         public static string DES_Encrypt(string source)
         {
             return CryptoHelper.DES_Encrypt(source, DefaultKey);
         }
         /// <summary>
-        /// 
+        /// 使用内置默认密钥 <see cref="Key"/> 解密十六进制格式的 DES 密文字符串。
         /// </summary>
-        /// <param name="source"></param>
-        /// <returns></returns>
+        /// <param name="source">十六进制（Hex）格式的 DES 密文。</param>
+        /// <returns>解密还原后的明文字符串。</returns>
         public static string DES_Decrypt(string source)
         {
             return CryptoHelper.DES_Decrypt(source, DefaultKey);
         }
 
         /// <summary>
-        /// 
+        /// 使用指定 8 字节 ASCII 密钥与初始化向量解密十六进制格式的 DES 密文字符串。
         /// </summary>
-        /// <param name="source"></param>
-        /// <param name="key">8 length</param>
-        /// <param name="iv"></param>
-        /// <returns></returns>
+        /// <param name="source">十六进制（Hex）格式的 DES 密文（为空或 null 时返回 null）。</param>
+        /// <param name="key">8 字节纯 ASCII 密钥（为空时回退至默认密钥）。</param>
+        /// <param name="iv">8 字节纯 ASCII 初始化向量（留空时默认复用 <paramref name="key"/>）。</param>
+        /// <returns>解密还原后的明文字符串。</returns>
         public static string DES_Decrypt(string source, string key, string iv = "")
         {
             if (string.IsNullOrEmpty(key))
@@ -294,12 +298,12 @@ namespace ZCacheProj
         }
 
         /// <summary>
-        /// Des encrypt
+        /// 基于 Rijndael（AES-128 CBC）算法与 UTF-8 编码对明文进行对称加密，返回 Base64 格式密文。
         /// </summary>
-        /// <param name="toEncrypt"></param>
-        /// <param name="privateKey">16 length</param>
-        /// <param name="privateIv"></param>
-        /// <returns></returns>
+        /// <param name="toEncrypt">待加密的 UTF-8 明文字符串。</param>
+        /// <param name="privateKey">16 字节 UTF-8 密钥（128-bit）。</param>
+        /// <param name="privateIv">16 字节 UTF-8 初始化向量（IV）。</param>
+        /// <returns>Base64 编码的密文字符串。</returns>
         public static string DES16_Encrypt(string toEncrypt, string privateKey, string privateIv)
         {
             SymmetricAlgorithm des = Rijndael.Create();
@@ -317,12 +321,12 @@ namespace ZCacheProj
         }
 
         /// <summary>
-        /// Des decrypt
+        /// 基于 Rijndael（AES-128 CBC）算法解密 Base64 格式密文；密钥不匹配或密文损坏时静默返回 null。
         /// </summary>
-        /// <param name="toDecrypt"></param>
-        /// <param name="privateKey"></param>
-        /// <param name="privateIv"></param>
-        /// <returns></returns>
+        /// <param name="toDecrypt">Base64 编码的密文字符串。</param>
+        /// <param name="privateKey">16 字节 UTF-8 密钥（128-bit）。</param>
+        /// <param name="privateIv">16 字节 UTF-8 初始化向量（IV）。</param>
+        /// <returns>解密后的 UTF-8 明文字符串；解密异常时返回 null。</returns>
         public static string DES16_Decrypt(string toDecrypt, string privateKey, string privateIv)
         {
             byte[] bKey = Encoding.UTF8.GetBytes(privateKey);
@@ -350,10 +354,10 @@ namespace ZCacheProj
         }
 
         /// <summary>
-        /// 
+        /// 按 UTF-8 编码计算输入字符串的 40 位小写十六进制 SHA-1 摘要。
         /// </summary>
-        /// <param name="source"></param>
-        /// <returns></returns>
+        /// <param name="source">待计算摘要的源字符串。</param>
+        /// <returns>40 位小写十六进制 SHA-1 摘要字符串。</returns>
         public static string SHA1_Encrypt(string source)
         {
             byte[] bytes = Encoding.UTF8.GetBytes(source);
@@ -366,10 +370,10 @@ namespace ZCacheProj
         }
 
         /// <summary>
-        /// 
+        /// 将字符串按 UTF-8 转为 HTTP/URL 传输安全的紧凑 Base64 格式（映射规则：+ → ~，/ → @，= → $）。
         /// </summary>
-        /// <param name="source"></param>
-        /// <returns></returns>
+        /// <param name="source">待编码的源字符串（null 或空串返回空字符串）。</param>
+        /// <returns>URL 查询参数安全的自定义 Base64 字符串。</returns>
         public static string HttpBase64Encode(string source)
         {
             if (source == null || source.Length == 0)
@@ -382,10 +386,10 @@ namespace ZCacheProj
             return text.Replace("=", "$");
         }
         /// <summary>
-        /// 
+        /// 将经过 <see cref="HttpBase64Encode"/> 编码的紧凑 Base64 字符串（~、@、$）解码还原为原始 UTF-8 字符串。
         /// </summary>
-        /// <param name="source"></param>
-        /// <returns></returns>
+        /// <param name="source">自定义 URL 安全 Base64 字符串（null 或空串返回空字符串）。</param>
+        /// <returns>解码还原后的 UTF-8 明文字符串。</returns>
         public static string HttpBase64Decode(string source)
         {
             if (source == null || source.Length == 0)
